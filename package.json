@@ -5,6 +5,7 @@
 	"scripts": {
 		"build": "vue-tsc -b && vite build",
 		"dev": "vite",
+		"flow": "flow",
 		"format": "oxfmt",
 		"format:check": "oxfmt --check",
 		"lint": "oxlint --fix",
@@ -23,6 +24,7 @@
 		"vue": "^3.5.29"
 	},
 	"devDependencies": {
+		"@dragunovartem99/flow": "^1.0.0",
 		"@dragunovartem99/oxfmt-config": "^2.1.0",
 		"@dragunovartem99/oxlint-config": "^3.1.0",
 		"@tsconfig/node26": "^26.0.0",
