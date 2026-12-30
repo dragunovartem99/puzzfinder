@@ -20,19 +20,24 @@ const shortcuts: UI.Shortcut[] = [
 		url: "https://chessdocs.org/",
 	},
 	{
-		icon: "shortcut/vue-pgn-viewer.png",
-		label: "Vue PGN Viewer",
-		url: "https://dragunovartem99.github.io/vue-pgn-viewer/",
+		icon: "shortcut/lichess-accuracy.png",
+		label: "Lichess Accuracy",
+		url: "https://dragunovartem99.github.io/lichess-accuracy",
 	},
 	{
-		icon: "shortcut/html-diagram.png",
-		label: "HTML Diagram",
-		url: "https://dragunovartem99.github.io/html-diagram/",
+		icon: "shortcut/chess-animals.png",
+		label: "Chess Animals",
+		url: "https://chess-animals.com",
+	},
+	{
+		icon: "shortcut/bookworm.png",
+		label: "Bookworm",
+		url: "https://dragunovartem99.github.io/bookworm",
 	},
 	{
 		icon: "shortcut/dragunovartem99.png",
 		label: "Artem Dragunov",
-		url: "https://dragunovartem99.github.io/",
+		url: "https://dragunov.dev",
 	},
 ];
 </script>
