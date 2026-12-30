@@ -30,4 +30,13 @@ describe("Range", () => {
 		await wrapper.find("input[type='number']").setValue(1500);
 		expect(wrapper.emitted("update:modelValue")!.at(-1)).toEqual([{ equals: 1500 }]);
 	});
+
+	it("clears displayed inputs when the model is reset externally", async () => {
+		const wrapper = mount(Range, { props: { label: "Rating", modelValue: { min: 1200 } } });
+		await wrapper.setProps({ modelValue: {} });
+
+		expect((wrapper.find("input[placeholder='Min']").element as HTMLInputElement).value).toBe(
+			""
+		);
+	});
 });

@@ -14,7 +14,8 @@ const PUZZLE_WINDOW: UI.Window = {
 	controls: {},
 };
 
-const last = puzzle.positions.length - 1;
+const last = Math.max(puzzle.positions.length - 1, 0);
+const totalPositions = Math.max(puzzle.positions.length, 1);
 const step = ref(0);
 const { folders, selected, has, isSaved, toggle } = useFolders();
 const menuId = `folder-menu-${puzzle.id}`;
@@ -39,6 +40,8 @@ const fen = computed(() => puzzle.positions[step.value] ?? puzzle.fen);
 		<a
 			:href="puzzle.url"
 			target="_blank"
+			rel="noopener noreferrer"
+			title="Open on Lichess"
 		>
 			<html-diagram
 				:fen
@@ -95,6 +98,13 @@ const fen = computed(() => puzzle.positions[step.value] ?? puzzle.fen);
 		</template>
 		<template #status-bar>
 			<p class="status-bar-field">Rating: {{ puzzle.rating }}</p>
+			<p
+				class="status-bar-field position-counter"
+				:title="`Half-move ${step + 1} of ${totalPositions}`"
+				:aria-label="`Half-move ${step + 1} of ${totalPositions}`"
+			>
+				{{ step + 1 }}/{{ totalPositions }}
+			</p>
 		</template>
 	</Window>
 </template>
@@ -104,6 +114,7 @@ const fen = computed(() => puzzle.positions[step.value] ?? puzzle.fen);
 	background-color: var(--button-face);
 	display: flex;
 	flex-direction: column;
+	min-width: 0;
 }
 
 :deep(.title-bar) {
@@ -111,7 +122,7 @@ const fen = computed(() => puzzle.positions[step.value] ?? puzzle.fen);
 }
 
 :deep(.window-body) {
-	margin: 0 0 10px;
+	margin: 0 0 6px;
 }
 
 :deep(.window-body p) {
@@ -125,7 +136,7 @@ a {
 .stepper {
 	display: flex;
 	gap: 2px;
-	margin: 10px var(--element-spacing);
+	margin: 5px var(--element-spacing);
 }
 
 .stepper button {
@@ -133,6 +144,15 @@ a {
 	min-width: 0;
 	padding: 0;
 	font-weight: bold;
+}
+
+.status-bar-field {
+	white-space: nowrap;
+}
+
+.position-counter {
+	flex-grow: 0;
+	flex-shrink: 0;
 }
 
 .favorite {

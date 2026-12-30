@@ -42,20 +42,23 @@ const windows: Record<UI.AppWindow["id"], Component> = {
 
 body {
 	margin: 0;
+	overscroll-behavior: none;
 }
 
 .active-window {
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
+	position: fixed;
+	inset: 0;
 	width: 100%;
-	max-width: 1440px;
 	height: 100dvh;
 }
 
 @media (min-width: 768px) {
 	.active-window {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		max-width: 1440px;
 		height: 90dvh;
 	}
 }

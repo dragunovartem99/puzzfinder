@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 
 import { MultiSelect, Tabs } from "@/shared";
 import type { API, UI } from "@/shared";
@@ -9,7 +9,12 @@ import Filters from "./Filters.vue";
 
 const model = defineModel<API.Search>({ required: true });
 
-const sort = ref(SORT_OPTIONS[0]!.key);
+const emit = defineEmits<{
+	search: [];
+}>();
+
+const initialSort = SORT_OPTIONS[0]!;
+const sort = ref(initialSort.key);
 const themes = ref<string[]>([]);
 const rating = ref<API.Range>({});
 const movesNumber = ref<API.Range>({});
@@ -21,14 +26,55 @@ const SEARCH_TABS: UI.Tab[] = [
 
 const activeTab = ref<UI.Tab>(SEARCH_TABS[0]!);
 
+const canReset = computed(
+	() =>
+		themes.value.length > 0 ||
+		Object.keys(rating.value).length > 0 ||
+		Object.keys(movesNumber.value).length > 0 ||
+		sort.value !== initialSort.key ||
+		model.value.filters.themes.length > 0 ||
+		Object.keys(model.value.filters.rating).length > 0 ||
+		Object.keys(model.value.filters.movesNumber).length > 0
+);
+
+const isDirty = computed(() => {
+	const appliedThemes = model.value.filters.themes;
+	const sameThemes =
+		appliedThemes.length === themes.value.length &&
+		appliedThemes.every((theme) => themes.value.includes(theme));
+	const [field, order] = sort.value.split("-");
+
+	return (
+		field !== model.value.sort.field ||
+		order !== model.value.sort.order ||
+		!sameThemes ||
+		JSON.stringify(rating.value) !== JSON.stringify(model.value.filters.rating) ||
+		JSON.stringify(movesNumber.value) !== JSON.stringify(model.value.filters.movesNumber)
+	);
+});
+
 function submitForm() {
 	const [field = "", order = ""] = sort.value.split("-");
 
 	model.value.sort = { field, order };
-	model.value.filters.themes = themes.value;
-	model.value.filters.rating = rating.value;
-	model.value.filters.movesNumber = movesNumber.value;
+	model.value.filters.themes = [...themes.value];
+	model.value.filters.rating = { ...rating.value };
+	model.value.filters.movesNumber = { ...movesNumber.value };
+	model.value.pagination.page = 1;
+
+	emit("search");
 }
+
+function reset() {
+	sort.value = initialSort.key;
+	themes.value = [];
+	rating.value = {};
+	movesNumber.value = {};
+
+	submitForm();
+}
+
+defineExpose({ reset });
 </script>
 
 <template>
@@ -41,7 +87,7 @@ function submitForm() {
 		>
 			<MultiSelect
 				v-show="activeTab.id === 'themes'"
-				id="themes"
+				class="themes-field"
 				v-model="themes"
 				:groups="THEMES"
 			/>
@@ -51,7 +97,7 @@ function submitForm() {
 				v-model:moves-number="movesNumber"
 			/>
 		</Tabs>
-		<div class="field-row">
+		<div class="field-row sort-row">
 			<label for="sort-options">Sort by</label>
 			<select
 				id="sort-options"
@@ -66,7 +112,22 @@ function submitForm() {
 				</option>
 			</select>
 		</div>
-		<button>Search</button>
+		<div class="form-actions">
+			<button
+				type="button"
+				:disabled="!canReset"
+				title="Reset all filters and sorting"
+				@click="reset"
+			>
+				Reset
+			</button>
+			<button
+				:class="{ default: isDirty }"
+				title="Apply filters and sorting"
+			>
+				Search
+			</button>
+		</div>
 	</form>
 </template>
 
@@ -75,34 +136,37 @@ form {
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
+	flex: 1;
 	min-height: 0;
 }
 
-button {
-	margin-top: auto;
+.search-tabs {
+	--flex-grow: 1;
 }
 
-.field-row {
-	display: flex;
-	flex-direction: column;
-	gap: var(--grouped-element-spacing);
-	align-items: stretch;
+.themes-field {
+	width: 100%;
+	flex: 1;
+	min-height: 110px;
+}
+
+.sort-row {
 	margin: 0;
+	flex-direction: column;
+	align-items: stretch;
 }
 
-.field-row label {
+.sort-row label {
 	font-weight: bold;
 }
 
-#themes {
-	width: 100%;
-	flex-grow: 1;
-	min-height: 127px;
+.form-actions {
+	display: flex;
+	gap: 10px;
 }
 
-@media (min-width: 768px) {
-	.search-tabs {
-		--flex-grow: 1;
-	}
+.form-actions button {
+	flex: 1;
+	min-width: 0;
 }
 </style>

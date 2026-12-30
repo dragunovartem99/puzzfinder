@@ -20,4 +20,16 @@ describe("Tabs", () => {
 		await wrapper.findAll("[role='tab']")[1]!.trigger("click");
 		expect(wrapper.emitted("tab-select")?.[0]).toEqual([tabs[1]]);
 	});
+
+	it("selects the next tab with ArrowRight", async () => {
+		const wrapper = mount(Tabs, {
+			props: { tabs, activeTab: tabs[0] },
+			attachTo: document.body,
+		});
+
+		await wrapper.findAll("[role='tab']")[0]!.trigger("keydown", { key: "ArrowRight" });
+		expect(wrapper.emitted("tab-select")?.[0]).toEqual([tabs[1]]);
+		expect(document.activeElement).toBe(wrapper.findAll("[role='tab']")[1]!.element);
+		wrapper.unmount();
+	});
 });

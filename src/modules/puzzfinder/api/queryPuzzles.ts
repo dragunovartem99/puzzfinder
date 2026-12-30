@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/vue-query";
+import { keepPreviousData, useQuery } from "@tanstack/vue-query";
 import type { Ref } from "vue";
 
 import { httpRequest } from "@/shared";
@@ -14,6 +14,7 @@ export function queryPuzzles(search: Ref<API.Search>) {
 
 	return useQuery({
 		queryKey,
+		placeholderData: keepPreviousData,
 		queryFn: () => {
 			return httpRequest<Response>({
 				method: "POST",
