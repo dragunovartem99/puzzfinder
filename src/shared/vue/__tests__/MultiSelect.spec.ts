@@ -31,4 +31,26 @@ describe("MultiSelect", () => {
 		await wrapper.find("select").trigger("change");
 		expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([["a"]]);
 	});
+
+	it("clears the selection", async () => {
+		const wrapper = mount(MultiSelect, {
+			props: { groups, modelValue: ["a"] },
+		});
+
+		await wrapper.find(".clear-button").trigger("click");
+		expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([[]]);
+	});
+
+	it("toggles checkbox options independently of filtering", async () => {
+		const wrapper = mount(MultiSelect, {
+			props: { groups, modelValue: ["a"] },
+		});
+
+		await wrapper.find(".theme-search").setValue("Option B");
+		const labels = wrapper.findAll(".theme-option label");
+		expect(labels.map((label) => label.text())).toEqual(["Option B"]);
+
+		await wrapper.find(".theme-option input[type='checkbox']").setValue(true);
+		expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([["a", "b"]]);
+	});
 });

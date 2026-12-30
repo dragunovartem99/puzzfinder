@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, watch } from "vue";
 
 import type { API } from "@/shared";
 
@@ -7,11 +7,17 @@ defineProps<{ label: string }>();
 
 const model = defineModel<API.Range>({ required: true });
 
-const isExact = ref(false);
+const isExact = ref(model.value.equals !== undefined);
 
-const min = ref<number | "">("");
-const max = ref<number | "">("");
-const equals = ref<number | "">("");
+const min = ref<number | "">(model.value.min ?? "");
+const max = ref<number | "">(model.value.max ?? "");
+const equals = ref<number | "">(model.value.equals ?? "");
+
+watch(model, (range) => {
+	min.value = range.min ?? "";
+	max.value = range.max ?? "";
+	equals.value = range.equals ?? "";
+});
 
 function onModeChange() {
 	isExact.value = !isExact.value;
@@ -59,12 +65,16 @@ function onExactInput() {
 				type="number"
 				v-model="min"
 				placeholder="Min"
+				:aria-label="`${label} minimum`"
+				:max="max === '' ? undefined : max"
 				@input="onRangeInput"
 			/>
 			<input
 				type="number"
 				v-model="max"
 				placeholder="Max"
+				:aria-label="`${label} maximum`"
+				:min="min === '' ? undefined : min"
 				@input="onRangeInput"
 			/>
 		</div>
@@ -72,6 +82,7 @@ function onExactInput() {
 			v-else
 			type="number"
 			v-model="equals"
+			:aria-label="`${label} exact value`"
 			@input="onExactInput"
 		/>
 	</div>

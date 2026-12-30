@@ -1,5 +1,5 @@
 <template>
-	<section>
+	<section class="info-panel">
 		<p>
 			<b>Discover hidden gems</b> in Lichess'
 			<a
@@ -15,6 +15,12 @@
 </template>
 
 <style lang="css" scoped>
+.info-panel {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+}
+
 p:first-child {
 	margin-top: 0;
 }

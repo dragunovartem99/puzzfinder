@@ -18,7 +18,7 @@ const links: UI.Link[] = [
 </script>
 
 <template>
-	<section>
+	<section class="info-panel">
 		<p>The project consists of three components:</p>
 		<ul>
 			<li
@@ -40,6 +40,12 @@ const links: UI.Link[] = [
 </template>
 
 <style lang="css" scoped>
+.info-panel {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+}
+
 p:first-child {
 	margin-top: 0;
 }

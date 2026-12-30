@@ -51,6 +51,8 @@ watch(selected, (folder) => (name.value = folder.name), { immediate: true });
 			</button>
 			<button
 				type="button"
+				:disabled="folders.length <= 1"
+				title="Keep at least one folder"
 				@click="remove(selected.id)"
 			>
 				Delete
@@ -75,8 +77,9 @@ watch(selected, (folder) => (name.value = folder.name), { immediate: true });
 
 .tree-view {
 	flex: 1 1 0;
-	min-height: 80px;
+	min-height: 60px;
 	overflow-y: auto;
+	overscroll-behavior: contain;
 }
 
 .tree-view a[aria-current="true"] {
@@ -100,5 +103,15 @@ watch(selected, (folder) => (name.value = folder.name), { immediate: true });
 
 .actions > * {
 	flex: 1;
+	min-width: 0;
+}
+
+@media (max-width: 767px) {
+	.folders {
+		flex: 0 0 auto;
+		max-height: 44%;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
 }
 </style>

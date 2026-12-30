@@ -38,5 +38,6 @@ const emit = defineEmits<{
 .window-body {
 	display: flex;
 	flex-direction: column;
+	min-width: 0;
 }
 </style>

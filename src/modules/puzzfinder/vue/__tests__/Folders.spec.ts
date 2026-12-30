@@ -30,4 +30,15 @@ describe("Folders", () => {
 
 		expect(useFolders().selected.value.name).toBe("Tactics");
 	});
+
+	it("protects the last remaining folder from deletion", async () => {
+		const wrapper = mount(Folders, { props: { puzzles: [] } });
+		const deleteButton = () => wrapper.findAll("button").find((b) => b.text() === "Delete")!;
+
+		expect(deleteButton().attributes("disabled")).toBeDefined();
+
+		useFolders().create("Lesson");
+		await wrapper.vm.$nextTick();
+		expect(deleteButton().attributes("disabled")).toBeUndefined();
+	});
 });
