@@ -22,14 +22,15 @@ defineProps<{
 <style lang="css" scoped>
 .puzzles {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 8px;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 12px;
 	min-width: 0;
 }
 
-@media (max-width: 359px) {
+@media (min-width: 560px) and (max-width: 767px) {
 	.puzzles {
-		grid-template-columns: minmax(0, 1fr);
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 10px;
 	}
 }
 

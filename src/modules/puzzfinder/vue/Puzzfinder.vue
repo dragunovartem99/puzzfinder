@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
 
-import { Loader, Pair, Tabs, Window, useFolders } from "@/shared";
+import { LoadingVeil, Pair, Tabs, Window, useFolders } from "@/shared";
 import type { API, UI } from "@/shared";
 
 import { queryPuzzles, queryPuzzlesByIds } from "../api";
@@ -144,12 +144,16 @@ if (shared.length > 0) {
 				v-if="activeTab.id === 'puzzles'"
 				class="tab-pane"
 			>
-				<Loader
-					v-if="isPending"
-					class="initial-loader"
-				/>
+				<template v-if="uiPuzzles.length > 0">
+					<Puzzles
+						ref="puzzlesList"
+						class="puzzles-scroll"
+						:puzzles="uiPuzzles"
+						:aria-busy="isFetching"
+					/>
+				</template>
 				<div
-					v-else-if="isError && uiPuzzles.length === 0"
+					v-else-if="!isFetching && isError"
 					class="state-pane"
 				>
 					<b>Failed to load puzzles, please try again</b>
@@ -161,7 +165,7 @@ if (shared.length > 0) {
 					</button>
 				</div>
 				<div
-					v-else-if="uiPuzzles.length === 0"
+					v-else-if="!isFetching"
 					class="state-pane"
 				>
 					<b>No puzzles found</b>
@@ -173,17 +177,7 @@ if (shared.length > 0) {
 						Reset filters
 					</button>
 				</div>
-				<Puzzles
-					v-else
-					ref="puzzlesList"
-					class="puzzles-scroll"
-					:puzzles="uiPuzzles"
-					:aria-busy="isFetching"
-				/>
-				<Loader
-					v-if="!isPending && isFetching && uiPuzzles.length > 0"
-					class="results-loader"
-				/>
+				<LoadingVeil v-if="isFetching" />
 			</div>
 			<div
 				v-if="activeTab.id === 'favorites'"
@@ -193,6 +187,7 @@ if (shared.length > 0) {
 					:folder="selected"
 					:puzzles="folderPuzzles"
 					:is-pending="folderQuery.isPending.value"
+					:is-fetching="folderQuery.isFetching.value"
 					:is-error="folderQuery.isError.value"
 				/>
 			</div>
@@ -239,7 +234,17 @@ if (shared.length > 0) {
 					ref="searchForm"
 					v-model="search"
 					@search="onSearch"
-				/>
+				>
+					<template #actions>
+						<button
+							type="button"
+							class="search-close-button"
+							@click="closeSearchPanel"
+						>
+							Close
+						</button>
+					</template>
+				</Search>
 			</div>
 		</div>
 		<div
@@ -268,7 +273,7 @@ if (shared.length > 0) {
 				v-else-if="isPending"
 				class="status-bar-field status-text"
 			>
-				Loading, please wait...
+				&nbsp;
 			</p>
 			<p
 				v-else-if="isError && uiPuzzles.length === 0"
@@ -315,19 +320,8 @@ if (shared.length > 0) {
 	min-height: 0;
 }
 
-.initial-loader {
-	margin: auto 0;
-}
-
-.results-loader {
-	position: absolute;
-	top: 0;
-	right: 0;
-	left: 0;
-	z-index: 10;
-	height: calc(6 * var(--px));
-	padding: 0;
-	pointer-events: none;
+.search-close-button {
+	display: none;
 }
 
 .state-pane {
@@ -401,6 +395,16 @@ if (shared.length > 0) {
 
 	.search-panel:not(.is-open) .search-panel-body {
 		display: none;
+	}
+
+	.search-panel.is-open .search-panel-bar {
+		display: none;
+	}
+
+	.search-panel.is-open .search-close-button {
+		display: block;
+		flex: 1;
+		min-width: 0;
 	}
 
 	.search-backdrop {

@@ -121,6 +121,7 @@ defineExpose({ reset });
 			>
 				Reset
 			</button>
+			<slot name="actions" />
 			<button
 				:class="{ default: isDirty }"
 				title="Apply filters and sorting"

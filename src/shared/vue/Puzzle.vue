@@ -15,7 +15,7 @@ const PUZZLE_WINDOW: UI.Window = {
 };
 
 const last = Math.max(puzzle.positions.length - 1, 0);
-const totalPositions = Math.max(puzzle.positions.length, 1);
+const totalMoves = Math.max(Math.ceil(puzzle.positions.length / 2), 1);
 const step = ref(0);
 const { folders, selected, has, isSaved, toggle } = useFolders();
 const menuId = `folder-menu-${puzzle.id}`;
@@ -29,9 +29,18 @@ const isFavorite = computed(() =>
 	target.value ? has({ folderId: target.value, puzzleId: puzzle.id }) : isSaved(puzzle.id)
 );
 
+// Players think in full moves: plies 0–1 belong to move 1, plies 2–3 to move 2, etc.
+const moveNumber = computed(() => Math.floor(step.value / 2) + 1);
+const moveLabel = computed(() => `Move ${moveNumber.value} of ${totalMoves}`);
+
 function onHeart() {
 	if (target.value) toggle({ folderId: target.value, puzzleId: puzzle.id });
 }
+
+function onStepInput(event: Event) {
+	if (event.target instanceof HTMLInputElement) step.value = Number(event.target.value);
+}
+
 const fen = computed(() => puzzle.positions[step.value] ?? puzzle.fen);
 </script>
 
@@ -54,32 +63,45 @@ const fen = computed(() => puzzle.positions[step.value] ?? puzzle.fen);
 			aria-label="Solution stepper"
 		>
 			<button
-				aria-label="First move"
-				:disabled="step === 0"
-				@click="step = 0"
-			>
-				&laquo;
-			</button>
-			<button
+				type="button"
+				class="step-button"
 				aria-label="Previous move"
 				:disabled="step === 0"
 				@click="step--"
 			>
-				&lsaquo;
+				<svg
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+				>
+					<path d="M14 5l-7 7 7 7" />
+				</svg>
 			</button>
+			<input
+				type="range"
+				class="step-slider"
+				aria-label="Solution position"
+				:aria-valuetext="moveLabel"
+				:title="moveLabel"
+				:min="0"
+				:max="last"
+				:step="1"
+				:value="step"
+				:disabled="last === 0"
+				@input="onStepInput"
+			/>
 			<button
+				type="button"
+				class="step-button"
 				aria-label="Next move"
 				:disabled="step === last"
 				@click="step++"
 			>
-				&rsaquo;
-			</button>
-			<button
-				aria-label="Last move"
-				:disabled="step === last"
-				@click="step = last"
-			>
-				&raquo;
+				<svg
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+				>
+					<path d="M10 5l7 7-7 7" />
+				</svg>
 			</button>
 		</div>
 		<template #controls>
@@ -98,31 +120,23 @@ const fen = computed(() => puzzle.positions[step.value] ?? puzzle.fen);
 		</template>
 		<template #status-bar>
 			<p class="status-bar-field">Rating: {{ puzzle.rating }}</p>
-			<p
-				class="status-bar-field position-counter"
-				:title="`Half-move ${step + 1} of ${totalPositions}`"
-				:aria-label="`Half-move ${step + 1} of ${totalPositions}`"
-			>
-				{{ step + 1 }}/{{ totalPositions }}
-			</p>
 		</template>
 	</Window>
 </template>
 
 <style lang="css" scoped>
 .window {
-	background-color: var(--button-face);
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
 }
 
-:deep(.title-bar) {
-	background: linear-gradient(90deg, var(--text-color), var(--dialog-gray));
+:deep(.title-bar-text) {
+	white-space: nowrap;
 }
 
 :deep(.window-body) {
-	margin: 0 0 6px;
+	margin: calc(4 * var(--px)) 0 calc(2 * var(--px));
 }
 
 :deep(.window-body p) {
@@ -130,29 +144,48 @@ const fen = computed(() => puzzle.positions[step.value] ?? puzzle.fen);
 }
 
 a {
+	display: block;
+	line-height: 0;
 	text-decoration: none;
 }
 
 .stepper {
 	display: flex;
-	gap: 2px;
-	margin: 5px var(--element-spacing);
+	align-items: center;
+	gap: calc(6 * var(--px));
+	margin: calc(6 * var(--px)) calc(3 * var(--px)) calc(4 * var(--px));
 }
 
-.stepper button {
+.step-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	min-width: calc(30 * var(--px));
+	min-height: calc(25 * var(--px));
+	padding: 0;
+}
+
+.step-button svg {
+	width: calc(12 * var(--px));
+	height: calc(12 * var(--px));
+	fill: none;
+	stroke: var(--text-color);
+	stroke-width: 2.5;
+	stroke-linecap: square;
+}
+
+.step-button:disabled svg {
+	stroke: var(--button-shadow);
+}
+
+.step-slider {
 	flex: 1;
 	min-width: 0;
-	padding: 0;
-	font-weight: bold;
 }
 
 .status-bar-field {
 	white-space: nowrap;
-}
-
-.position-counter {
-	flex-grow: 0;
-	flex-shrink: 0;
 }
 
 .favorite {
@@ -164,5 +197,12 @@ a {
 
 .favorite[aria-pressed="true"] {
 	background-image: url("/icon/heart-filled.svg");
+}
+
+@media (max-width: 767px) {
+	.step-button {
+		min-width: calc(34 * var(--px));
+		min-height: calc(28 * var(--px));
+	}
 }
 </style>
