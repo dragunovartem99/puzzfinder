@@ -34,4 +34,14 @@ describe("Search", () => {
 		expect(model.sort).toEqual(INITIAL_SEARCH.sort);
 		expect(wrapper.emitted("search")).toHaveLength(1);
 	});
+
+	it("renders extra actions between Reset and Search", () => {
+		const wrapper = mount(Search, {
+			props: { modelValue: structuredClone(INITIAL_SEARCH) },
+			slots: { actions: '<button type="button" class="custom-action">Close</button>' },
+		});
+
+		const labels = wrapper.findAll(".form-actions button").map((button) => button.text());
+		expect(labels).toEqual(["Reset", "Close", "Search"]);
+	});
 });

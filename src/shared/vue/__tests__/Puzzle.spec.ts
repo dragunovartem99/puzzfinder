@@ -39,19 +39,24 @@ describe("Puzzle", () => {
 		expect(wrapper.find('[aria-label="Previous move"]').attributes("disabled")).toBeDefined();
 	});
 
-	it("steps through the solution", async () => {
+	it("steps through the solution with buttons and slider", async () => {
 		const wrapper = mount(Puzzle, { props: { puzzle } });
 		const diagram = () => wrapper.find("html-diagram").attributes("fen");
+		const slider = wrapper.find('[aria-label="Solution position"]');
 
 		await wrapper.find('[aria-label="Next move"]').trigger("click");
 		expect(diagram()).toBe(puzzle.positions[1]);
 		expect(wrapper.find('[aria-label="Next move"]').attributes("disabled")).toBeDefined();
 
-		await wrapper.find('[aria-label="First move"]').trigger("click");
+		await slider.setValue("0");
 		expect(diagram()).toBe(puzzle.positions[0]);
+		expect(wrapper.find('[aria-label="Previous move"]').attributes("disabled")).toBeDefined();
 
-		await wrapper.find('[aria-label="Last move"]').trigger("click");
+		await slider.setValue("1");
 		expect(diagram()).toBe(puzzle.positions[1]);
+
+		await wrapper.find('[aria-label="Previous move"]').trigger("click");
+		expect(diagram()).toBe(puzzle.positions[0]);
 	});
 });
 
